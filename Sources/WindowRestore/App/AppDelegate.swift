@@ -18,8 +18,22 @@ enum AppLogger {
 
     static func log(_ message: String, category: Logger = general, level: OSLogType = .info) {
         category.log(level: level, "\(message)")
+        echoInDevMode(message)
+    }
 
-        // Also print to stdout in dev mode for convenience
+    /// Logs a message whose text stays readable in the unified log (`log show`, Console.app).
+    ///
+    /// `log(_:category:level:)` passes its message as an interpolated string, which the system
+    /// redacts to `<private>`. That is right for anything that can carry a window title or an
+    /// application name. Use this one only for text built from display identifiers, event kinds,
+    /// counts and durations.
+    static func logPublic(_ message: String, category: Logger = general, level: OSLogType = .info) {
+        category.log(level: level, "\(message, privacy: .public)")
+        echoInDevMode(message)
+    }
+
+    /// Also print to stdout in dev mode for convenience
+    private static func echoInDevMode(_ message: String) {
         if devMode {
             let timestamp = ISO8601DateFormatter().string(from: Date())
             print("[\(timestamp)] \(message)")
@@ -491,7 +505,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
                 self.restoreWindowPositions()
             },
             log: { message in
-                log(message)
+                // The scheduler's lines name display identifiers, event kinds and durations only,
+                // so they are safe to read back with `log show`.
+                AppLogger.logPublic(message)
             }
         )
     }

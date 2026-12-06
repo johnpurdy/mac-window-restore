@@ -54,7 +54,8 @@ public final class RestoreScheduler<SchedulerClock: Clock> where SchedulerClock.
     ///   - clock: The clock both delays sleep on. Tests inject a manual clock.
     ///   - readToggles: Read at the moment a delay expires, so a toggle flipped during a countdown is honoured.
     ///   - onRestore: The restore itself. Runs on the main actor and is expected to be synchronous.
-    ///   - log: Where the scheduler explains its decisions.
+    ///   - log: Where the scheduler explains its decisions. The app writes these lines to the unified log
+    ///     unredacted, so a message must never carry a window title or an application name.
     public init(
         countdown: Duration,
         desktopChangeDelay: Duration,
